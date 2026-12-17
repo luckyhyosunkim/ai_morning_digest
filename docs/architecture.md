@@ -1,0 +1,218 @@
+# Morning Digest Architecture
+
+## Purpose
+
+This project is AI-powered, evidence-based tech intelligence system, rather than just an automated news aggregator. The core product is a personalized, evidence-based tech newsletter, and the dashboard is simply the interface for controlling what the system delivers.
+
+The system should be able to:
+
+- Collect the latest technology news every day.
+- Distinguish credible information from speculation and hype.
+- Cross-reference information across independent sources.
+- Detect duplicate stories using semantic similarity.
+- Rank news by credibility, relevance and significance.
+- Generate summaries with original source citations.
+- Deliver a personalized daily newsletter via email.
+
+## Fundamental Flow
+
+```mermaid
+flowchart TD
+    A["User selects topics"]
+    B[("Save preferences in Supabase")]
+    C["Daily Scheduler"]
+    D["AI Orchestrator"]
+    E["Retrieve preferences via MCP"]
+    F["Search news based on preferences"]
+    G["Python Intelligence Engine"]
+    H["Evidence Verification & Ranking"]
+    I["Generate Personalized Newsletter"]
+    J["Deliver Email"]
+
+    A --> B
+    C --> D --> E
+    B --> E
+    E --> F --> G --> H --> I --> J
+```
+
+## High-Level Architecture
+
+```mermaid
+flowchart TD
+    subgraph L1["1. User Preference Management — TypeScript"]
+        USER["User"]
+        UI["Preference Dashboard<br/>Next.js + React"]
+        TOPICS["Select Topics, Sources,<br/>Evidence Level & Delivery Time"]
+
+        USER --> UI --> TOPICS
+    end
+
+    subgraph L2["2. API & Database"]
+        API["FastAPI + Pydantic"]
+        DB[("Supabase<br/>User Preferences")]
+
+        API -->|Save Preferences| DB
+    end
+
+    subgraph L3["3. Scheduled Execution — Python"]
+        CRON["Daily Scheduler<br/>Cron / Prefect"]
+        AGENT["AI Orchestrator<br/>PydanticAI + LLM"]
+        CLIENT["MCP Client"]
+
+        CRON -->|Every Morning| AGENT
+        AGENT <--> CLIENT
+    end
+
+    subgraph L4["4. MCP Server — Python"]
+        SERVER["Custom MCP Server<br/>FastMCP"]
+        PREF["get_user_preferences"]
+        NEWS["search_tech_news"]
+        RESEARCH["search_research_papers"]
+        ARTICLE["get_article_content"]
+
+        SERVER --> PREF
+        SERVER --> NEWS
+        SERVER --> RESEARCH
+        SERVER --> ARTICLE
+    end
+
+    subgraph L5["5. External Data Sources"]
+        RSS["RSS / News APIs"]
+        WEB["Web Search APIs"]
+        PAPERS["Research Papers / GitHub"]
+    end
+
+    subgraph L6["6. Intelligence Engine — Python"]
+        EXTRACT["Article Extraction<br/>Trafilatura"]
+        EMBED["Embedding Generation<br/>Sentence Transformers"]
+        DEDUP["Semantic Deduplication"]
+        VERIFY["Evidence Verification"]
+        RANK["Credibility & Relevance Ranking"]
+
+        EXTRACT --> EMBED --> DEDUP --> VERIFY --> RANK
+    end
+
+    subgraph L7["7. Processed Data Storage"]
+        STORE[("Supabase<br/>PostgreSQL + pgvector")]
+    end
+
+    subgraph L8["8. Newsletter Delivery — Python"]
+        SUMMARY["AI Summarization"]
+        TEMPLATE["Email Template<br/>Jinja2"]
+        EMAIL["Email Delivery<br/>Resend"]
+        INBOX["User Inbox"]
+
+        SUMMARY --> TEMPLATE --> EMAIL --> INBOX
+    end
+
+    TOPICS -->|HTTP / JSON| API
+    DB -.->|Saved Preferences| PREF
+    CLIENT <--> SERVER
+
+    NEWS <--> RSS
+    NEWS <--> WEB
+    RESEARCH <--> PAPERS
+    ARTICLE <--> WEB
+
+    AGENT -->|Retrieved Articles| EXTRACT
+    RANK --> STORE
+    STORE --> SUMMARY
+
+    classDef ts fill:#dbeafe,stroke:#2563eb,color:#1e40af
+    classDef py fill:#fef3c7,stroke:#d97706,color:#92400e
+    classDef mcp fill:#ede9fe,stroke:#7c3aed,color:#5b21b6
+    classDef db fill:#d1fae5,stroke:#059669,color:#065f46
+    classDef external fill:#f1f5f9,stroke:#64748b,color:#334155
+
+    class UI,TOPICS ts
+    class API,CRON,AGENT,EXTRACT,EMBED,DEDUP,VERIFY,RANK,SUMMARY,TEMPLATE py
+    class CLIENT,SERVER,PREF,NEWS,RESEARCH,ARTICLE mcp
+    class DB,STORE db
+    class USER,RSS,WEB,PAPERS,EMAIL,INBOX external
+```
+
+## Sequence
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Next.js
+    participant API as FastAPI
+    participant DB as Supabase
+    participant S as Scheduler
+    participant AI as AI Orchestrator
+    participant MCP as MCP Server
+    participant EXT as External Sources
+    participant PY as Python Intelligence Engine
+    participant E as Resend
+
+    User->>UI: Select preferred topics
+    UI->>API: Save preferences
+    API->>DB: Store preferences
+    DB-->>API: Success
+    API-->>UI: Preferences saved
+
+    Note over S,E: Every morning
+
+    S->>AI: Trigger daily workflow
+    AI->>MCP: get_user_preferences()
+    MCP->>DB: Retrieve preferences
+    DB-->>MCP: User preferences
+    MCP-->>AI: Preferred topics and sources
+
+    AI->>MCP: search_tech_news(topics)
+    MCP->>EXT: Search relevant news
+    EXT-->>MCP: Latest articles
+    MCP-->>AI: Collected articles
+
+    AI->>PY: Process articles
+    PY->>PY: Extract content
+    PY->>PY: Generate embeddings
+    PY->>PY: Remove duplicates
+    PY->>PY: Cross-reference evidence
+    PY->>PY: Rank news
+    PY->>DB: Store processed results
+    PY-->>AI: Selected news
+
+    AI->>AI: Generate newsletter
+    AI->>E: Send email
+    E-->>User: Daily tech newsletter
+```
+
+## File Structure
+
+```text
+ai_morning_digest/
+│
+├── apps/
+│   ├── web/                  # Next.js dashboard
+│   └── mcp-server/           # Custom MCP server
+│
+├── packages/
+│   ├── collectors/          # RSS, APIs, web search
+│   ├── embeddings/          # Vector generation
+│   ├── verification/        # Evidence evaluation
+│   ├── ranking/             # Scoring algorithm
+│   ├── database/            # Database operations
+│   ├── ai/                  # LLM integration
+│   └── email/               # Newsletter templates
+│
+├── trigger/
+│   ├── collect-news.ts
+│   ├── process-news.ts
+│   └── daily-digest.ts
+│
+├── supabase/
+│   └── migrations/
+│
+├── tests/
+├── .github/workflows/
+├── package.json
+└── README.md
+```
+
+## Stack
+
+Frontend:
+
+Backend:
