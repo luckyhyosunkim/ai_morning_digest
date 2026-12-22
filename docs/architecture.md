@@ -16,6 +16,8 @@ The system should be able to:
 
 ## Fundamental Flow
 
+When a user saves preferences, the dashboard sends them to FastAPI, which writes them to Supabase. During the daily run, the orchestrator uses a Model Context Protocol (MCP) client to call tools in `backend/mcp_server/`. Those tools read the saved preferences and fetch source material for the intelligence engine.
+
 ```mermaid
 flowchart TD
     A["User selects topics"]
@@ -181,38 +183,53 @@ sequenceDiagram
 
 ## File Structure
 
+The planned layout keeps the dashboard in `frontend/` and the API, MCP server, and digest processing in `backend/`.
+
 ```text
 ai_morning_digest/
-│
-├── apps/
-│   ├── web/                  # Next.js dashboard
-│   └── mcp-server/           # Custom MCP server
-│
-├── packages/
+├── frontend/
+│   ├── package.json
+│   └── src/app/page.tsx      # Next.js preference dashboard
+├── backend/
+│   ├── pyproject.toml
+│   ├── .python-version
+│   ├── api/                 # FastAPI preference endpoints
+│   ├── mcp_server/          # Custom MCP server
 │   ├── collectors/          # RSS, APIs, web search
 │   ├── embeddings/          # Vector generation
 │   ├── verification/        # Evidence evaluation
 │   ├── ranking/             # Scoring algorithm
 │   ├── database/            # Database operations
 │   ├── ai/                  # LLM integration
-│   └── email/               # Newsletter templates
-│
-├── trigger/
-│   ├── collect-news.ts
-│   ├── process-news.ts
-│   └── daily-digest.ts
-│
-├── supabase/
-│   └── migrations/
-│
+│   ├── email/               # Newsletter templates
+│   ├── trigger/             # Proposed entry points for scheduled execution
+│   │   ├── collect-news.ts
+│   │   ├── process-news.ts
+│   │   └── daily-digest.ts
+│   └── supabase/migrations/
+├── docs/
 ├── tests/
 ├── .github/workflows/
-├── package.json
 └── README.md
 ```
 
 ## Stack
 
-Frontend:
+### Frontend
 
-Backend:
+| Component | Planned stack and role |
+| --- | --- |
+| Preference dashboard | Next.js, React, and TypeScript render the page and track the user's selections. |
+| Form controls and styling | shadcn/ui provides controls for topics, sources, evidence level, and delivery time. Tailwind CSS styles the form. |
+| Preference submission | The dashboard sends JSON over HTTP to the FastAPI preferences endpoint and displays confirmation after a successful save. |
+
+### Backend
+
+| Component | Planned stack and role |
+| --- | --- |
+| Preferences API | Python with FastAPI for HTTP endpoints and Pydantic for request validation. |
+| Database | Supabase PostgreSQL stores user preferences, stories, and evidence. The pgvector extension stores article embeddings. |
+| Scheduling and orchestration | Cron or Prefect triggers the daily Python workflow. The scheduler choice is open. PydanticAI coordinates the workflow with an LLM. |
+| MCP server | Python and FastMCP expose four tools in `backend/mcp_server/`. The orchestrator calls `get_user_preferences` to read from Supabase, `search_tech_news` and `search_research_papers` to find sources, and `get_article_content` to fetch article text. |
+| Article processing | Trafilatura extracts article text. Sentence Transformers generates embeddings for duplicate detection. Python code cross-references evidence and ranks stories. |
+| Newsletter delivery | An LLM summarizes the selected stories with citations. Jinja2 renders the email, and Resend delivers it. |
