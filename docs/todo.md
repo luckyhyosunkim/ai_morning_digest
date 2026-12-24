@@ -11,7 +11,7 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 ## 2. Preferences API and database
 
 - [x] Define the preference payload with Pydantic and validate requests in FastAPI under `backend/api/`.
-- [ ] Add the Supabase migration for user preferences under `backend/supabase/migrations/`.
+- [x] Add the Supabase migration for user preferences under `backend/supabase/migrations/`.
 - [ ] Save and retrieve each user's preferences in Supabase through `backend/database/`.
 
 ## 3. Scheduled execution
