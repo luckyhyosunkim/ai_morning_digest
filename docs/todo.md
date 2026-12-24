@@ -4,8 +4,8 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 
 ## 1. User preference dashboard
 
-- [ ] Build the Next.js and React dashboard in `frontend/` using TypeScript.
-- [ ] Let users select topics, preferred sources, evidence level, and delivery time.
+- [x] Build the Next.js and React dashboard in `frontend/` using TypeScript.
+- [x] Let users select topics, preferred sources, evidence level, and delivery time.
 - [ ] Submit preferences to the API over HTTP as JSON and confirm when they are saved.
 
 ## 2. Preferences API and database
