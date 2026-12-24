@@ -17,7 +17,7 @@ header { border-bottom:1px solid var(--line); }
 h1 { font:normal clamp(46px,5.4vw,76px)/1.09 var(--serif); letter-spacing:-.058em; margin:12px 0; }
 h1 span { color:#a75a36; }
 .columns { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(265px,1fr); gap:clamp(20px,3vw,42px); align-items:start; padding-bottom:65px; }
-form,aside { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fffffa; }
+form,aside,.account-card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fffffa; }
 .formhead { background:#eceee3; padding:13px 26px; border-bottom:1px solid var(--line); }
 .controls { min-width:0; padding:0 26px; }
 .section { position:relative; min-width:0; padding:21px 0 23px; border-bottom:1px solid var(--line); }
@@ -53,3 +53,11 @@ dl div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; 
 dl div:last-child { border:0; }
 dd { font-weight:600; }
 @media(max-width:760px) { .columns { grid-template-columns:1fr; } .intro { padding-top:33px; } .controls { padding-inline:18px; } .formhead,.actions { padding-inline:18px; } .cover { height:210px; } }
+.sidebar { display:grid; gap:22px; min-width:0; }
+.auth-form { display:grid; gap:12px; padding:22px 24px; }
+.auth-form [role=status]:empty { margin-top:-12px; }
+.auth-form label { font-weight:600; }
+.auth-form input { border:1px solid var(--line); border-radius:6px; padding:8px 12px; min-width:0; }
+.auth-form [role=status] { font-size:13px; }
+
+.account-card strong { overflow-wrap:anywhere; }
