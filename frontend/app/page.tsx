@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { browserSupabase, passwordSignupEnabled, preferenceHeaders, signInConfigured } from "./supabase";
 
 const topics = ["Artificial intelligence", "Machine Learning", "Startups", "Cybersecurity", "Robotics", "Space", "Semiconductors"];
-const sources = ["Tech publications", "Research papers", "GitHub", "Company blogs", "Independent writers"];
+const sources = ["Tech publications", "Research papers", "GitHub", "Social media", "Hacker News"];
 const levels = [
   ["Exploratory", "Include early signals."],
   ["Balanced", "Favor corroborated stories."],

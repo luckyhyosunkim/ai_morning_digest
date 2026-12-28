@@ -79,7 +79,8 @@ flowchart TD
     end
 
     subgraph L5["5. External Data Sources"]
-        RSS["RSS / News APIs"]
+        RSS["RSS: TechCrunch and Hacker News"]
+        SOCIAL["Reddit and X APIs"]
         WEB["Web Search APIs"]
         PAPERS["Research Papers / GitHub"]
     end
@@ -112,6 +113,7 @@ flowchart TD
     CLIENT <--> SERVER
 
     NEWS <--> RSS
+    NEWS <--> SOCIAL
     NEWS <--> WEB
     RESEARCH <--> PAPERS
     ARTICLE <--> WEB
@@ -130,7 +132,7 @@ flowchart TD
     class API,CRON,AGENT,EXTRACT,EMBED,DEDUP,VERIFY,RANK,SUMMARY,TEMPLATE py
     class CLIENT,SERVER,PREF,NEWS,RESEARCH,ARTICLE mcp
     class DB,STORE db
-    class USER,RSS,WEB,PAPERS,EMAIL,INBOX external
+    class USER,RSS,SOCIAL,WEB,PAPERS,EMAIL,INBOX external
 ```
 
 ## Sequence

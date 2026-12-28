@@ -1,4 +1,6 @@
+import logging
 import os
+import re
 from collections.abc import AsyncIterator
 from pathlib import Path
 from uuid import UUID
@@ -8,6 +10,8 @@ from dotenv import load_dotenv
 from fastapi import HTTPException
 
 from api.schemas import PreferencesRequest
+
+logger = logging.getLogger(__name__)
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
@@ -35,6 +39,20 @@ async def request(client: httpx.AsyncClient, method: str, path: str, token: str,
     if response.status_code == 403:
         raise HTTPException(403, "Access to preferences was denied.")
     if not response.is_success:
+        # Supabase error details can include the entire rejected preference row.
+        try:
+            error = response.json()
+        except ValueError:
+            error = None
+        code = error.get("code") if isinstance(error, dict) else None
+        message = error.get("message") if isinstance(error, dict) else None
+        constraint = re.search(r'constraint "(user_preferences_[a-z_]+)"', message) if isinstance(message, str) else None
+        logger.error(
+            "Supabase %s %s failed (HTTP %s, code=%s, constraint=%s)",
+            method, path, response.status_code,
+            code if isinstance(code, str) and re.fullmatch(r"[A-Z0-9]{5}|PGRST[0-9]{3}", code) else "unknown",
+            constraint.group(1) if constraint else "unknown",
+        )
         raise HTTPException(502, "Supabase could not complete the request.")
     return response
 
