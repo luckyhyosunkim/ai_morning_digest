@@ -19,6 +19,29 @@ h1 span { color:#a75a36; }
 .columns { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(265px,1fr); gap:clamp(20px,3vw,42px); align-items:start; padding-bottom:65px; }
 form,aside,.account-card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fffffa; }
 .formhead { background:#eceee3; padding:13px 26px; border-bottom:1px solid var(--line); }
+.preference-spinner {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  z-index:10;
+  pointer-events:none;
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  background:#fffffa;
+  box-shadow:0 4px 24px #202e2733;
+}
+.preference-spinner::after {
+  content:"";
+  width:46px;
+  height:46px;
+  border:4px solid #dce3d6;
+  border-top-color:#304a34;
+  border-right-color:#304a34;
+  border-radius:50%;
+}
 .controls { min-width:0; padding:0 26px; }
 .section { position:relative; min-width:0; padding:21px 0 23px; border-bottom:1px solid var(--line); }
 .section legend { float:left; width:100%; }
@@ -61,3 +84,28 @@ dd { font-weight:600; }
 .auth-form [role=status] { font-size:13px; }
 
 .account-card strong { overflow-wrap:anywhere; }
+
+.delivery-field { display:inline-block; }
+
+/* Use the controls' own dimensions so the placeholders wrap exactly like the form. */
+.columns [aria-busy="true"] :is(.chip, .levels label, .delivery-field, .save, dd) {
+  position:relative;
+  visibility:hidden;
+}
+.columns [aria-busy="true"] :is(.chip, .levels label, .delivery-field, .save, dd)::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  visibility:visible;
+  border-radius:6px;
+  background:#e5e9df;
+}
+.summary[aria-busy="true"] dd::after { inset:3px 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .preference-spinner::after { animation:preference-spin .8s linear infinite; }
+  .columns [aria-busy="true"] :is(.chip, .levels label, .delivery-field, .save, dd)::after {
+    animation:preference-pulse 1.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes preference-pulse { to { background-color:#f2f3ec; } }
+@keyframes preference-spin { to { transform:rotate(1turn); } }

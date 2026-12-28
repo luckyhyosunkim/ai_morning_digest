@@ -133,7 +133,7 @@ export default function Home() {
         <h1>Your daily briefing<span>.</span></h1>
         <p>Choose what makes the cut in your morning digest.</p>
       </div>
-      <Dashboard key={user?.id ?? "guest"} userId={user?.id}>
+      <Dashboard key={user?.id ?? "guest"} userId={user?.id} checkingSession={signInConfigured && !ready}>
         {user ? (
           <section className="auth-form account-card" aria-label="Your account">
             <h2 className="eyebrow">Your account</h2>
@@ -149,7 +149,11 @@ export default function Home() {
   </>;
 }
 
-function Dashboard({ userId, children }: { userId?: string; children: ReactNode }) {
+function Dashboard({ userId, checkingSession, children }: {
+  userId?: string;
+  checkingSession: boolean;
+  children: ReactNode;
+}) {
   const [selectedTopics, setTopics] = useState([topics[0], topics[2]]);
   const [selectedSources, setSources] = useState(sources.slice(0, 2));
   const [level, setLevel] = useState("Balanced");
@@ -216,10 +220,12 @@ function Dashboard({ userId, children }: { userId?: string; children: ReactNode 
     }
   }
 
+  const loading = checkingSession || loadState === "loading";
   return <div className="columns">
-        <form onSubmit={save}>
+        <span className="sr-only" role="status">{loading ? "Loading your preferences…" : ""}</span>
+        {loading && <span className="preference-spinner" aria-hidden="true" />}
+        <form onSubmit={save} aria-busy={loading} inert={loading}>
           <div className="formhead"><span className="eyebrow">Edition settings</span></div>
-          {loadState === "loading" && <p role="status" className="actions">Loading your preferences…</p>}
           {loadState === "failed" && <div className="actions" role="status">Couldn’t load your preferences.
             <button type="button" className="chip" onClick={() => { setLoadState("loading"); setAttempt(n => n + 1); }}>Retry</button>
           </div>}
@@ -232,14 +238,14 @@ function Dashboard({ userId, children }: { userId?: string; children: ReactNode 
                 <strong>{name}</strong><small>{description}</small></label>)}</div>
             </fieldset>
             <div className="section"><label htmlFor="delivery" className="section-title">Delivery time</label><p>Choose when your digest arrives in {timezone || "your local time zone"}.</p>
-              <input id="delivery" type="time" required value={time} onChange={e => setTime(e.target.value)}/></div>
+              <span className="delivery-field"><input id="delivery" type="time" required value={time} onChange={e => setTime(e.target.value)}/></span></div>
           </fieldset>
           <div className="actions"><button className="save" disabled={saving || loadState !== "ready"}>{saving ? "Saving…" : "Save preferences"} <span aria-hidden="true">→</span></button><span role="status" className="text-red-700">{message}</span></div>
         </form>
         <div className="sidebar">
           <aside aria-label="Edition preview"><div className="cover"><div className="covertext"><div className="eyebrow">Edition preview</div><h2>The Morning<br/><em>Digest</em></h2></div>
             <div className="land" aria-hidden="true"><i className="sun"/><i className="ridge far"/><i className="ridge near"/></div></div>
-            <div className="summary"><div className="eyebrow">Briefing details</div><dl>
+            <div className="summary" aria-busy={loading}><div className="eyebrow">Briefing details</div><dl inert={loading}>
               <div><dt>Topics</dt><dd>{selectedTopics.length} selected</dd></div>
               <div><dt>Sources</dt><dd>{selectedSources.length} selected</dd></div>
               <div><dt>Evidence level</dt><dd>{level}</dd></div>
