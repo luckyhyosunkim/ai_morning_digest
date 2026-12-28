@@ -47,6 +47,14 @@ async def current_user_id(client: httpx.AsyncClient, token: str) -> str:
         raise HTTPException(502, "Supabase returned an invalid user.") from exc
 
 
+def normalize_delivery_time(row: dict) -> dict:
+    # PostgreSQL returns seconds, while the dashboard uses HH:MM.
+    time = row["delivery_time"]
+    if isinstance(time, str) and len(time) == 8 and time.endswith(":00"):
+        return {**row, "delivery_time": time[:5]}
+    return row
+
+
 def read_preferences(response: httpx.Response, *, allow_missing: bool = False) -> PreferencesRequest:
     try:
         rows = response.json()
@@ -54,10 +62,7 @@ def read_preferences(response: httpx.Response, *, allow_missing: bool = False) -
             raise HTTPException(404, "No preferences saved yet.")
         if not isinstance(rows, list) or len(rows) != 1:
             raise ValueError("Expected one preference record.")
-        row = rows[0]
-        # PostgreSQL returns a time column with seconds. The API uses HH:MM.
-        row["delivery_time"] = row["delivery_time"].removesuffix(":00") if len(row["delivery_time"]) == 8 else row["delivery_time"]
-        return PreferencesRequest.model_validate(row)
+        return PreferencesRequest.model_validate(normalize_delivery_time(rows[0]))
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise HTTPException(502, "Supabase returned invalid preferences.") from exc
 

@@ -16,11 +16,13 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 
 ## 3. Scheduled execution
 
+- [x] Create a Python entry point for manual runs in `backend/trigger/daily_digest.py`.
+- [x] Retrieve and validate saved user preferences from Supabase at the start of each run.
 - [ ] Choose Cron or Prefect and configure the daily morning workflow.
 - [ ] Reconcile the Python scheduler with the `collect-news.ts`, `process-news.ts`, and `daily-digest.ts` entry points shown under `backend/trigger/` in the architecture.
 - [ ] Set up the PydanticAI orchestrator and LLM integration in `backend/ai/`.
 - [ ] Connect the orchestrator to the MCP server through an MCP client.
-- [ ] Retrieve user preferences at the start of each run, search for relevant news, and pass collected articles to the intelligence engine.
+- [ ] Search for relevant news using the saved preferences and pass collected articles to the intelligence engine.
 
 ## 4. MCP server
 
