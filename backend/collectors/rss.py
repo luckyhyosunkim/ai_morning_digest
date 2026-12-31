@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html import unescape
+from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
@@ -14,6 +15,7 @@ import httpx
 
 from api.schemas import Source
 from collectors.articles import Article, match_topics
+from collectors.evidence import source_key
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +38,48 @@ def plain_text(value: str) -> str:
     return " ".join(unescape(re.sub(r"<[^>]+>", " ", value)).split())
 
 
+class SummaryParser(HTMLParser):
+    """Keep inline primary-source links adjacent to the text that cites them."""
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.href = None
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href") or ""
+            self.href = href if href.startswith(("https://", "http://")) and source_key(href) else None
+        elif tag in {"br", "p", "div", "li"}:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.href:
+            # Keep a sentence-ending anchor and its URL in the same sentence.
+            tail = self.parts[-1] if self.parts else ""
+            if tail and tail[-1] in ".!?":
+                self.parts[-1] = tail[:-1]
+                self.parts.append(f" ({self.href}){tail[-1]}")
+            else:
+                self.parts.append(f" ({self.href})")
+            self.href = None
+        elif tag in {"p", "div", "li"}:
+            self.parts.append(" ")
+
+
+def summary_text(value: str) -> str:
+    parser = SummaryParser()
+    try:
+        parser.feed(value)
+        parser.close()
+    except (ValueError, AssertionError):
+        return plain_text(value)
+    return " ".join("".join(parser.parts).split())
+
+
 def parse_feed(data: bytes, feed: Feed) -> list[Article]:
     root = ET.fromstring(data)
     atom = root.tag == "{http://www.w3.org/2005/Atom}feed"
@@ -53,7 +97,7 @@ def parse_feed(data: bytes, feed: Feed) -> list[Article]:
             url = item.findtext("link", "")
             date = item.findtext("pubDate")
             description = item.findtext("description")
-        summary = plain_text(description or "")
+        summary = summary_text(description or "")
         url = url.strip()
         if not title or not date:
             continue

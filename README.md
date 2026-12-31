@@ -18,7 +18,7 @@ Run the following commands from `backend/`. Add `--cli` to use your local Supaba
 | Command | What runs |
 | --- | --- |
 | `uv run python -m trigger.daily_digest` | Load and validate saved preferences |
-| `uv run python -m trigger.daily_digest --collect` | Fetch selected sources and print per-provider match counts |
+| `uv run python -m trigger.daily_digest --collect` | Fetch selected sources and print claim citations and per-provider match counts |
 | `uv run python -m unittest discover -s tests -v` | Test collectors and preference handling offline |
 
 The runner shares one batch across readers, keeps entries from the last 24 hours,
@@ -33,4 +33,8 @@ then selects the newest matching entry per URL for each reader.
 
 GitHub search uses one public request per distinct topic selected by GitHub readers.
 A rate limit can leave the batch incomplete. The runner logs failures and keeps
-other results. Papers and repositories are candidates for later verification.
+other results. The runner links a headline or summary sentence to a selected paper or repository
+when it cites the source URL, arXiv identifier, full repository name, or a paper
+title of at least three words. It also matches a statement repeated in the source
+metadata when it contains at least six distinct words. The output includes the
+story URL, claim text, and primary source URL for later verification.

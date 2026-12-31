@@ -22,7 +22,7 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 - [x] Filter recent entries by saved topics and source categories. From `backend/`, run `uv run python -m trigger.daily_digest --collect` to fetch selected sources. Add `--cli` for Supabase CLI login.
 - [x] Collect arXiv computer science announcements via Atom.
 - [x] Collect recently created public GitHub repositories by topic.
-- [ ] Link relevant papers and repositories to specific story claims as supporting evidence.
+- [x] Link relevant papers and repositories to specific story claims as supporting evidence.
 
 ## 4. Build the MCP server and AI orchestrator
 

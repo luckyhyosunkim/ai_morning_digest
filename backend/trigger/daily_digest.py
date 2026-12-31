@@ -15,6 +15,7 @@ from collections import Counter
 import httpx
 
 from collectors.articles import select_articles
+from collectors.evidence import link_evidence
 from collectors.news import collect_news
 from database.digest_preferences import load_digest_preferences
 
@@ -45,6 +46,18 @@ def main() -> None:
         with httpx.Client(timeout=15) as client:
             articles = collect_news(client, preferences)
         matches = [select_articles(articles, pref) for pref in preferences]
+        primary_sources = [article for article in articles
+                           if article.category in {"Research papers", "GitHub"}]
+        printed = set()
+        for pref, items in zip(preferences, matches):
+            candidates = select_articles(primary_sources, pref)
+            for story_url, claims in link_evidence(items, candidates).items():
+                for evidence in claims:
+                    for source in evidence.sources:
+                        citation = (story_url, evidence.claim, source.url)
+                        if citation not in printed:
+                            print(f"{story_url} — {evidence.claim}\n  {source.source}: {source.title} ({source.url})")
+                            printed.add(citation)
         print(f"Recent entries: {len(articles)}")
         counts = Counter(article.source for article in articles)
         match_counts = Counter(
