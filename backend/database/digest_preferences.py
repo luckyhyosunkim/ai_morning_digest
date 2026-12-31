@@ -8,7 +8,7 @@ from uuid import UUID
 import httpx
 
 from api.schemas import PreferencesRequest
-from database.preferences import normalize_delivery_time
+from database.preferences import normalize_preferences
 
 
 class DigestPreferences(PreferencesRequest):
@@ -72,7 +72,7 @@ def load_digest_preferences(*, use_cli: bool = False) -> list[DigestPreferences]
                 break
             for row in rows:
                 item = DigestPreferences.model_validate(
-                    normalize_delivery_time(row))
+                    normalize_preferences(row))
                 if preferences and item.user_id <= preferences[-1].user_id:
                     raise ValueError("Unexpected preference ordering.")
                 preferences.append(item)

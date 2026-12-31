@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { browserSupabase, passwordSignupEnabled, preferenceHeaders, signInConfigured } from "./supabase";
 
 const topics = ["Artificial intelligence", "Machine Learning", "Startups", "Cybersecurity", "Robotics", "Space", "Semiconductors"];
-const sources = ["Tech publications", "Research papers", "GitHub", "Social media", "Hacker News"];
+const sources = ["Tech publications", "Research papers", "GitHub", "Hacker News"];
 const levels = [
   ["Exploratory", "Include early signals."],
   ["Balanced", "Favor corroborated stories."],
@@ -179,7 +179,7 @@ function Dashboard({ userId, checkingSession, children }: {
           if (!savedLevel) throw new Error();
           if (controller.signal.aborted) return;
           setTopics(saved.topics);
-          setSources(saved.sources);
+          setSources(sources.filter(source => saved.sources.includes(source)));
           setLevel(savedLevel[0]);
           setTime(saved.delivery_time);
           setTimezone(saved.timezone);

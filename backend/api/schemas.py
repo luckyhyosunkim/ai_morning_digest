@@ -9,8 +9,7 @@ Topic = Literal[
     "Cybersecurity", "Robotics", "Space", "Semiconductors",
 ]
 Source = Literal[
-    "Tech publications", "Research papers", "GitHub",
-    "Company blogs", "Independent writers",
+    "Tech publications", "Research papers", "GitHub", "Hacker News",
 ]
 
 

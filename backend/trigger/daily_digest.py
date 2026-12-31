@@ -1,14 +1,11 @@
 """
-$ cd backend
+Load preferences and optionally collect news with --collect. Use --cli for Supabase CLI login.
 
-# Use Supabase CLI
-$ $ uv run python -m trigger.daily_digest --cli
+Run backend
+$ uv run uvicorn api.main:app --reload
 
-# RSS only
-$ uv run python -m trigger.daily_digest --rss --cli
-
-# All configured sources
-$uv run python -m trigger.daily_digest --collect --cli
+Run collect argparse
+$ uv run python -m trigger.daily_digest --cli --collect
 """
 
 import argparse
@@ -26,11 +23,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cli", action="store_true",
                         help="Use the local Supabase CLI login.")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--rss", action="store_true",
-                      help="Collect selected RSS feeds only (TechCrunch and Hacker News).")
-    mode.add_argument("--collect", action="store_true",
-                      help="Collect selected RSS feeds and configured Reddit and X APIs.")
+    parser.add_argument("--collect", action="store_true",
+                        help="Collect news from users' selected sources.")
     args = parser.parse_args()
     try:
         preferences = load_digest_preferences(use_cli=args.cli)
@@ -47,10 +41,9 @@ def main() -> None:
             "Supabase returned unexpected preference data.") from exc
     print(f"Saved preference records loaded and validated: {len(preferences)}")
 
-    if args.rss or args.collect:
+    if args.collect:
         with httpx.Client(timeout=15) as client:
-            articles = collect_news(
-                client, preferences, include_social=args.collect)
+            articles = collect_news(client, preferences)
         matches = [select_articles(articles, pref) for pref in preferences]
         print(f"Recent entries: {len(articles)}")
         counts = Counter(article.source for article in articles)
@@ -64,10 +57,5 @@ def main() -> None:
         print(f"Total article matches across users: {sum(map(len, matches))}")
 
 
-# Every Python module has a special variable called __name__.
-# When you execute your file as the starting module: $ python -m trigger.daily_digest
-# Then Python sets: __name__ == "__main__"
-# Therefore, if __name__ == "__main__" is True.
-# This prevents your daily digest from accidentally starting whenever another file imports it.
 if __name__ == "__main__":
     main()

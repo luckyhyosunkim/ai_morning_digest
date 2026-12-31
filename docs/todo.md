@@ -19,11 +19,10 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 - [x] Create a Python entry point for manual runs in `backend/trigger/daily_digest.py`.
 - [x] Retrieve and validate saved user preferences from Supabase at the start of each run.
 - [x] Fetch TechCrunch and Hacker News via RSS and retain original article URLs for citations.
-- [x] Add separate Reddit and X API collectors for Social media with offline tests for missing access and provider failures.
-- [x] Filter recent entries by saved topics and source categories. From `backend/`, run `uv run python -m trigger.daily_digest --collect` for configured sources or use `--rss` for feeds only. Add `--cli` for Supabase CLI login.
-- [ ] Verify Reddit with authorized Data API access and X with recent search access. See [API setup](../README.md#optional-api-access).
-- [ ] Add news API and web search collectors.
-- [ ] Integrate research paper sources and GitHub for supporting evidence.
+- [x] Filter recent entries by saved topics and source categories. From `backend/`, run `uv run python -m trigger.daily_digest --collect` to fetch selected sources. Add `--cli` for Supabase CLI login.
+- [x] Collect arXiv computer science announcements via Atom.
+- [x] Collect recently created public GitHub repositories by topic.
+- [ ] Link relevant papers and repositories to specific story claims as supporting evidence.
 
 ## 4. Build the MCP server and AI orchestrator
 
@@ -62,14 +61,15 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 
 ## 6. Schedule automatic execution
 
-- [x] Create the manual Python entry point in `backend/trigger/daily_digest.py`.
-- [x] Retrieve and validate saved preferences from Supabase at the start of each run.
 - [ ] Configure Cron to run the Python entry point every minute and document how it maps to the trigger scripts in the architecture.
 - [ ] Select users due for delivery using each user's preferred local time and IANA time zone.
 - [ ] Handle daylight saving changes and retries without duplicate daily deliveries.
 
 ## 7. Project setup and verification
 
-- [ ] Set up `frontend/package.json` for the dashboard and document project setup in `README.md`.
-- [ ] Add tests under `tests/` and configure `.github/workflows/` to run the project checks.
+- [x] Set up `frontend/package.json` for the dashboard.
+- [x] Document frontend and backend startup commands in `README.md`.
+- [ ] Document dependency installation and required environment variables in `README.md`.
+- [x] Add tests for preference handling, feed parsing, GitHub collection, and per-reader selection under `backend/tests/`.
+- [ ] Configure `.github/workflows/` to run the project checks.
 - [ ] Verify the full workflow from saving preferences through receiving the scheduled, personalized newsletter with source citations.

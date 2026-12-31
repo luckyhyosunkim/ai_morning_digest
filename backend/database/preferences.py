@@ -65,7 +65,11 @@ async def current_user_id(client: httpx.AsyncClient, token: str) -> str:
         raise HTTPException(502, "Supabase returned an invalid user.") from exc
 
 
-def normalize_delivery_time(row: dict) -> dict:
+def normalize_preferences(row: dict) -> dict:
+    # Older databases can still return the retired choice before migration.
+    sources = row.get("sources")
+    if isinstance(sources, list) and "Social media" in sources:
+        row = {**row, "sources": [source for source in sources if source != "Social media"]}
     # PostgreSQL returns seconds, while the dashboard uses HH:MM.
     time = row["delivery_time"]
     if isinstance(time, str) and len(time) == 8 and time.endswith(":00"):
@@ -80,7 +84,7 @@ def read_preferences(response: httpx.Response, *, allow_missing: bool = False) -
             raise HTTPException(404, "No preferences saved yet.")
         if not isinstance(rows, list) or len(rows) != 1:
             raise ValueError("Expected one preference record.")
-        return PreferencesRequest.model_validate(normalize_delivery_time(rows[0]))
+        return PreferencesRequest.model_validate(normalize_preferences(rows[0]))
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise HTTPException(502, "Supabase returned invalid preferences.") from exc
 
