@@ -27,7 +27,7 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 ## 4. Build the MCP server and AI orchestrator
 
 - [x] Build the Python FastMCP server in `backend/mcp_server/`.
-- [ ] Implement `get_user_preferences` to retrieve saved preferences from Supabase.
+- [x] Implement `get_user_preferences` to retrieve saved preferences from Supabase.
 - [ ] Implement `search_tech_news` to find recent articles using the user's topics and sources.
 - [ ] Implement `search_research_papers` to find relevant papers and GitHub results.
 - [ ] Implement `get_article_content` to retrieve content from article URLs.

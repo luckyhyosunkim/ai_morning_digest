@@ -1,14 +1,21 @@
-"""Run the function add : $ uv run fastmcp call mcp_server/app.py add a=2 b=3"""
+"""
+Usage: fastmcp call <server> <target>
+
+Run the function get_user_preferences() :
+$ uv run fastmcp call --command "python -m mcp_server.app" get_user_preferences
+"""
 
 from fastmcp import FastMCP
+from database.digest_preferences import DigestPreferences, load_digest_preferences
 
-mcp = FastMCP("Demo 🚀")
+
+mcp = FastMCP("AI Morning Digest")
 
 
 @mcp.tool
-def add(a: int, b: int) -> int:
-    """Add two numbers."""
-    return a + b
+def get_user_preferences() -> list[DigestPreferences]:
+    """Retrieve saved preferences for the daily digest."""
+    return load_digest_preferences()
 
 
 if __name__ == "__main__":
