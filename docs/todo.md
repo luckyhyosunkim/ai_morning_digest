@@ -30,7 +30,7 @@ Implementation checklist based on [Morning Digest Architecture](architecture.md)
 - [x] Implement `get_user_preferences` to retrieve saved preferences from Supabase.
 - [x] Implement `search_tech_news` to find recent articles using the user's topics and sources.
 - [x] Implement `search_research_papers` to find relevant papers and GitHub results.
-- [ ] Implement `get_article_content` to retrieve content from article URLs.
+- [x] Implement `get_article_content` to retrieve content from article URLs.
 - [ ] Set up the PydanticAI orchestrator and LLM integration in `backend/ai/`.
 - [ ] Connect the orchestrator to the MCP server through an MCP client.
 - [ ] Search for relevant news using the saved preferences and pass collected articles to the intelligence engine.

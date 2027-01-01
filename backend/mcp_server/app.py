@@ -5,15 +5,16 @@ Run the function get_user_preferences() :
 $ uv run fastmcp call --command "python -m mcp_server.app" get_user_preferences
 """
 
-from fastmcp import FastMCP
-from database.digest_preferences import DigestPreferences, load_digest_preferences
-
 import httpx
-from api.schemas import PreferencesRequest
-from collectors.articles import Article, select_articles
-from collectors.rss import collect_rss
+from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
 
+from api.schemas import PreferencesRequest
+from collectors.article_content import ArticleContentError, fetch_article_text
+from collectors.articles import Article, select_articles
 from collectors.news import collect_news
+from collectors.rss import collect_rss
+from database.digest_preferences import DigestPreferences, load_digest_preferences
 
 
 mcp = FastMCP("AI Morning Digest")
@@ -53,6 +54,15 @@ def search_research_papers(preferences: PreferencesRequest) -> list[Article]:
         articles = collect_news(client, [research_preferences])
 
     return select_articles(articles, research_preferences)
+
+
+@mcp.tool
+def get_article_content(url: str) -> str:
+    """Fetch readable article text from a public HTTP or HTTPS URL."""
+    try:
+        return fetch_article_text(url)
+    except ArticleContentError as exc:
+        raise ToolError(str(exc)) from exc
 
 
 if __name__ == "__main__":
