@@ -13,6 +13,8 @@ from api.schemas import PreferencesRequest
 from collectors.articles import Article, select_articles
 from collectors.rss import collect_rss
 
+from collectors.news import collect_news
+
 
 mcp = FastMCP("AI Morning Digest")
 
@@ -34,6 +36,23 @@ def search_tech_news(preferences: PreferencesRequest) -> list[Article]:
         articles = collect_rss(client, sources)
 
     return select_articles(articles, preferences)
+
+
+@mcp.tool
+def search_research_papers(preferences: PreferencesRequest) -> list[Article]:
+    """Find recent papers and GitHub repositories matching one user's preferences."""
+    sources = [
+        source for source in preferences.sources
+        if source in {"Research papers", "GitHub"}
+    ]
+    if not sources:
+        return []
+
+    research_preferences = preferences.model_copy(update={"sources": sources})
+    with httpx.Client(timeout=15) as client:
+        articles = collect_news(client, [research_preferences])
+
+    return select_articles(articles, research_preferences)
 
 
 if __name__ == "__main__":

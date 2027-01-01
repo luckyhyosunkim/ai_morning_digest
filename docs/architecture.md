@@ -79,9 +79,9 @@ flowchart TD
     end
 
     subgraph L5["5. External Data Sources"]
-        RSS["RSS: TechCrunch and Hacker News"]
+        RSS["TechCrunch and Hacker News RSS feeds"]
         WEB["Web Search APIs"]
-        PAPERS["Research Papers / GitHub"]
+        PAPERS["arXiv Atom feed and GitHub repository search API"]
     end
 
     subgraph L6["6. Intelligence Engine — Python"]
@@ -133,6 +133,46 @@ flowchart TD
     class USER,RSS,WEB,PAPERS,EMAIL,INBOX external
 ```
 
+## News and Research Collection
+
+Each MCP search receives one user's preferences. `search_tech_news()` calls `collect_rss()` directly for the selected tech news feeds. `search_research_papers()` passes only the selected research sources to `collect_news()`, which calls `collect_rss()` for arXiv and adds `collect_github()` when GitHub is selected.
+
+| Source in preferences | Where it comes from | Function that fetches it |
+| --- | --- | --- |
+| Tech publications | TechCrunch RSS feed | `collect_rss()` |
+| Hacker News | Hacker News RSS feed | `collect_rss()` |
+| Research papers | arXiv Atom feed | `collect_rss()` |
+| GitHub | GitHub repository search API | `collect_github()` |
+
+```mermaid
+flowchart TD
+    PREFS["One user's topics and sources"]
+    NEWS["search_tech_news()"]
+    RESEARCH["search_research_papers()"]
+    COMBINED["collect_news()"]
+    NEWS_FEEDS["collect_rss()"]
+    RESEARCH_FEED["collect_rss()"]
+    GITHUB["collect_github()"]
+    CRUNCH["TechCrunch RSS feed"]
+    HN["Hacker News RSS feed"]
+    ARXIV["arXiv Atom feed"]
+    GITHUB_API["GitHub repository search API"]
+    SELECT["select_articles()<br/>Match topics and sources, deduplicate URLs"]
+
+    PREFS --> NEWS --> NEWS_FEEDS
+    PREFS --> RESEARCH --> COMBINED
+    NEWS_FEEDS -->|Tech publications selected| CRUNCH
+    NEWS_FEEDS -->|Hacker News selected| HN
+    COMBINED -->|Research papers selected| RESEARCH_FEED --> ARXIV
+    COMBINED -->|GitHub selected| GITHUB --> GITHUB_API
+    CRUNCH --> SELECT
+    HN --> SELECT
+    ARXIV --> SELECT
+    GITHUB_API --> SELECT
+```
+
+Both tools call `select_articles()` to keep entries that match the user's topics and sources. If several entries share a URL, it keeps the newest one and returns the matches newest first.
+
 ## Sequence
 
 ```mermaid
@@ -162,7 +202,7 @@ sequenceDiagram
     DB-->>MCP: User preferences
     MCP-->>AI: Preferred topics and sources
 
-    AI->>MCP: search_tech_news(topics)
+    AI->>MCP: search_tech_news(preferences)
     MCP->>EXT: Search relevant news
     EXT-->>MCP: Latest articles
     MCP-->>AI: Collected articles
